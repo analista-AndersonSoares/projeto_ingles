@@ -1,0 +1,15 @@
+# Ambientes virtuais
+.venv/
+venv/
+ENV/
+
+# Variáveis de ambiente e segredos
+.env
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Dados locais e áudios temporários do Speaking Coach
+speaking_coach/data/
+data/
