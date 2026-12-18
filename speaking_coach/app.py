@@ -97,10 +97,17 @@ def init_app_state() -> None:
             st.session_state[key] = value
 
 
+def _clean_key(raw: str) -> str:
+    val = raw.strip()
+    if val.startswith("GEMINI_API_KEY="):
+        val = val.split("=", 1)[1].strip()
+    return val.strip('"').strip("'").strip()
+
+
 def get_api_key() -> str:
     """Obtém a GEMINI_API_KEY do .env ou da sidebar temporária."""
-    env_key = os.getenv("GEMINI_API_KEY", "").strip()
-    sidebar_key = st.session_state.get("temp_gemini_api_key", "").strip()
+    env_key = _clean_key(os.getenv("GEMINI_API_KEY", ""))
+    sidebar_key = _clean_key(st.session_state.get("temp_gemini_api_key", ""))
     return sidebar_key or env_key
 
 
@@ -112,16 +119,21 @@ def render_sidebar() -> tuple[str, str]:
 
         st.divider()
         st.subheader("🔑 Configuração da IA")
-        env_key = os.getenv("GEMINI_API_KEY", "").strip()
-        if env_key:
-            st.success("GEMINI_API_KEY carregada do .env")
+        env_key = _clean_key(os.getenv("GEMINI_API_KEY", ""))
+        sidebar_key = _clean_key(st.session_state.get("temp_gemini_api_key", ""))
+        if sidebar_key:
+            st.success("Usando chave informada na barra lateral")
+        elif env_key:
+            st.success("GEMINI_API_KEY carregada do ambiente/.env")
         else:
             st.warning("GEMINI_API_KEY não encontrada no .env")
+
+        with st.expander("Informar / trocar chave manualmente", expanded=not (env_key or sidebar_key)):
             st.text_input(
-                "Cole sua chave temporária aqui:",
+                "Chave da API do Gemini (AIza...):",
                 type="password",
                 key="temp_gemini_api_key",
-                help="Para salvar permanentemente, crie um arquivo .env baseado no .env.example.",
+                help="Obtenha gratuitamente em https://aistudio.google.com/apikey",
             )
 
         st.divider()
